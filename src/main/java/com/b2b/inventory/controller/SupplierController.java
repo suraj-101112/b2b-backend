@@ -32,7 +32,7 @@ public class SupplierController {
     }
 
     @PutMapping("/{id}")
-    public Supplier updateSupplier(@PathVariable Long id, @Valid @RequestBody Supplier updated) {
+    public Supplier updateSupplier(@PathVariable String id, @Valid @RequestBody Supplier updated) {
         Supplier existing = supplierRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supplier ID not found"));
         existing.setSupplierName(updated.getSupplierName());
@@ -45,7 +45,7 @@ public class SupplierController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteSupplier(@PathVariable Long id) {
+    public void deleteSupplier(@PathVariable String id) {
         if (!supplierRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Supplier ID not found");
         }

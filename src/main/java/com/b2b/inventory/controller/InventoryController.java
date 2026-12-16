@@ -27,7 +27,7 @@ public class InventoryController {
 
     @GetMapping
     public List<Map<String, Object>> getAllInventory() {
-        Map<Long, Product> productMap = productRepository.findAll().stream()
+        Map<String, Product> productMap = productRepository.findAll().stream()
                 .collect(Collectors.toMap(Product::getProductId, p -> p));
 
         return inventoryRepository.findAll().stream().map(inv -> {
@@ -45,7 +45,7 @@ public class InventoryController {
 
     @PostMapping("/add-stock")
     public Inventory addStock(@RequestBody Map<String, Object> payload) {
-        Long productId = toLong(payload.get("productId"));
+        String productId = toStringVal(payload.get("productId"));
         Integer quantityToAdd = toInt(payload.get("quantity"));
 
         if (productId == null || quantityToAdd == null || quantityToAdd < 0) {
@@ -62,7 +62,7 @@ public class InventoryController {
     }
 
     @PutMapping("/{productId}")
-    public Inventory updateStock(@PathVariable Long productId, @RequestBody Map<String, Object> payload) {
+    public Inventory updateStock(@PathVariable String productId, @RequestBody Map<String, Object> payload) {
         Integer newQuantity = toInt(payload.get("quantity"));
         if (newQuantity == null || newQuantity < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Non-negative quantity is required");
@@ -76,16 +76,17 @@ public class InventoryController {
 
     @DeleteMapping("/{inventoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteInventory(@PathVariable Long inventoryId) {
+    public void deleteInventory(@PathVariable String inventoryId) {
         if (!inventoryRepository.existsById(inventoryId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Inventory ID not found");
         }
         inventoryRepository.deleteById(inventoryId);
     }
 
-    private Long toLong(Object val) {
+    private String toStringVal(Object val) {
         if (val == null) return null;
-        return Long.valueOf(val.toString());
+        String s = val.toString().trim();
+        return s.isEmpty() ? null : s;
     }
 
     private Integer toInt(Object val) {

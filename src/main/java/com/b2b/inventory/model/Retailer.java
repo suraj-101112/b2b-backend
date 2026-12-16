@@ -1,32 +1,25 @@
 package com.b2b.inventory.model;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "retailers")
+@Document(collection = "retailers")
 public class Retailer {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "retailer_id")
-    private Long retailerId;
+    private String retailerId;
 
     @NotBlank(message = "Retailer name is required")
-    @Column(name = "retailer_name", nullable = false, length = 150)
     private String retailerName;
 
     @NotBlank(message = "Shop name is required")
-    @Column(name = "shop_name", nullable = false, length = 150)
     private String shopName;
 
-    @Column(name = "phone", length = 30)
     private String phone;
 
-    @Column(name = "email", length = 150)
     private String email;
 
-    @Column(name = "address", length = 300)
     private String address;
 
     public Retailer() {}
@@ -39,8 +32,8 @@ public class Retailer {
         this.address = address;
     }
 
-    public Long getRetailerId() { return retailerId; }
-    public void setRetailerId(Long retailerId) { this.retailerId = retailerId; }
+    public String getRetailerId() { return retailerId; }
+    public void setRetailerId(String retailerId) { this.retailerId = retailerId; }
 
     public String getRetailerName() { return retailerName; }
     public void setRetailerName(String retailerName) { this.retailerName = retailerName; }

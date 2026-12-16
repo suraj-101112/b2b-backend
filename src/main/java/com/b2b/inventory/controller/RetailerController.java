@@ -32,7 +32,7 @@ public class RetailerController {
     }
 
     @PutMapping("/{id}")
-    public Retailer updateRetailer(@PathVariable Long id, @Valid @RequestBody Retailer updated) {
+    public Retailer updateRetailer(@PathVariable String id, @Valid @RequestBody Retailer updated) {
         Retailer existing = retailerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Retailer ID not found"));
         existing.setRetailerName(updated.getRetailerName());
@@ -45,7 +45,7 @@ public class RetailerController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteRetailer(@PathVariable Long id) {
+    public void deleteRetailer(@PathVariable String id) {
         if (!retailerRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Retailer ID not found");
         }

@@ -1,42 +1,38 @@
 package com.b2b.inventory.model;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "payments")
+@Document(collection = "payments")
 public class Payment {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "payment_id")
-    private Long paymentId;
+    private String paymentId;
 
     @NotNull(message = "Order ID is required")
-    @Column(name = "order_id", nullable = false)
-    private Long orderId;
+    private String orderId;
 
-    @Column(name = "payment_date")
     private LocalDateTime paymentDate;
 
     @PositiveOrZero(message = "Amount must be zero or positive")
-    @Column(name = "amount", nullable = false)
     private Double amount = 0.0;
 
     @NotBlank(message = "Payment method is required")
-    @Column(name = "payment_method", nullable = false, length = 80)
     private String paymentMethod;
 
-    @Column(name = "payment_status", nullable = false, length = 50)
     private String paymentStatus = "Pending";
 
-    public Payment() {}
+    public Payment() {
+        this.paymentDate = LocalDateTime.now();
+        this.paymentStatus = "Pending";
+    }
 
-    public Payment(Long orderId, Double amount, String paymentMethod, String paymentStatus) {
+    public Payment(String orderId, Double amount, String paymentMethod, String paymentStatus) {
         this.orderId = orderId;
         this.amount = amount;
         this.paymentMethod = paymentMethod;
@@ -44,21 +40,11 @@ public class Payment {
         this.paymentDate = LocalDateTime.now();
     }
 
-    @PrePersist
-    public void onCreate() {
-        if (this.paymentDate == null) {
-            this.paymentDate = LocalDateTime.now();
-        }
-        if (this.paymentStatus == null || this.paymentStatus.isBlank()) {
-            this.paymentStatus = "Pending";
-        }
-    }
+    public String getPaymentId() { return paymentId; }
+    public void setPaymentId(String paymentId) { this.paymentId = paymentId; }
 
-    public Long getPaymentId() { return paymentId; }
-    public void setPaymentId(Long paymentId) { this.paymentId = paymentId; }
-
-    public Long getOrderId() { return orderId; }
-    public void setOrderId(Long orderId) { this.orderId = orderId; }
+    public String getOrderId() { return orderId; }
+    public void setOrderId(String orderId) { this.orderId = orderId; }
 
     public LocalDateTime getPaymentDate() { return paymentDate; }
     public void setPaymentDate(LocalDateTime paymentDate) { this.paymentDate = paymentDate; }

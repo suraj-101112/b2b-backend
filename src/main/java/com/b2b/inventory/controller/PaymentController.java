@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -29,11 +30,17 @@ public class PaymentController {
     @ResponseStatus(HttpStatus.CREATED)
     public Payment createPayment(@Valid @RequestBody Payment payment) {
         payment.setPaymentId(null);
+        if (payment.getPaymentDate() == null) {
+            payment.setPaymentDate(LocalDateTime.now());
+        }
+        if (payment.getPaymentStatus() == null || payment.getPaymentStatus().isBlank()) {
+            payment.setPaymentStatus("Pending");
+        }
         return paymentRepository.save(payment);
     }
 
     @PatchMapping("/{id}/status")
-    public Payment updatePaymentStatus(@PathVariable Long id, @RequestBody Map<String, String> payload) {
+    public Payment updatePaymentStatus(@PathVariable String id, @RequestBody Map<String, String> payload) {
         String status = payload.getOrDefault("paymentStatus", "").trim();
         if (status.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "paymentStatus is required");
@@ -46,7 +53,7 @@ public class PaymentController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePayment(@PathVariable Long id) {
+    public void deletePayment(@PathVariable String id) {
         if (!paymentRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment ID not found");
         }

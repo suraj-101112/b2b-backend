@@ -40,7 +40,7 @@ public class ReportController {
 
     @GetMapping("/summary")
     public Map<String, Object> getSummaryReport() {
-        Map<Long, Product> productMap = productRepository.findAll().stream()
+        Map<String, Product> productMap = productRepository.findAll().stream()
                 .collect(Collectors.toMap(Product::getProductId, p -> p));
 
         List<Map<String, Object>> availableStock = inventoryRepository.findAll().stream()

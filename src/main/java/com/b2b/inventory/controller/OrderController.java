@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +29,7 @@ public class OrderController {
 
     @GetMapping
     public List<Map<String, Object>> getAllOrders() {
-        Map<Long, Retailer> retailerMap = retailerRepository.findAll().stream()
+        Map<String, Retailer> retailerMap = retailerRepository.findAll().stream()
                 .collect(Collectors.toMap(Retailer::getRetailerId, r -> r));
 
         return orderRepository.findAll().stream().map(order -> {
@@ -49,11 +50,17 @@ public class OrderController {
     @ResponseStatus(HttpStatus.CREATED)
     public Order createOrder(@Valid @RequestBody Order order) {
         order.setOrderId(null);
+        if (order.getOrderDate() == null) {
+            order.setOrderDate(LocalDateTime.now());
+        }
+        if (order.getOrderStatus() == null || order.getOrderStatus().isBlank()) {
+            order.setOrderStatus("Pending");
+        }
         return orderRepository.save(order);
     }
 
     @PatchMapping("/{id}/status")
-    public Order updateOrderStatus(@PathVariable Long id, @RequestBody Map<String, String> payload) {
+    public Order updateOrderStatus(@PathVariable String id, @RequestBody Map<String, String> payload) {
         String status = payload.getOrDefault("orderStatus", "").trim();
         if (status.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "orderStatus is required");
@@ -66,7 +73,7 @@ public class OrderController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteOrder(@PathVariable Long id) {
+    public void deleteOrder(@PathVariable String id) {
         if (!orderRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order ID not found");
         }

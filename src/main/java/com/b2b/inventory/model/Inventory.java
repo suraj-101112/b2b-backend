@@ -1,53 +1,53 @@
 package com.b2b.inventory.model;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "inventory")
+@Document(collection = "inventory")
 public class Inventory {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "inventory_id")
-    private Long inventoryId;
+    private String inventoryId;
 
     @NotNull(message = "Product ID is required")
-    @Column(name = "product_id", nullable = false, unique = true)
-    private Long productId;
+    @Indexed(unique = true)
+    private String productId;
 
     @PositiveOrZero(message = "Quantity must be zero or positive")
-    @Column(name = "quantity", nullable = false)
     private Integer quantity = 0;
 
-    @Column(name = "last_updated")
     private LocalDateTime lastUpdated;
 
-    public Inventory() {}
+    public Inventory() {
+        this.lastUpdated = LocalDateTime.now();
+    }
 
-    public Inventory(Long productId, Integer quantity) {
+    public Inventory(String productId, Integer quantity) {
         this.productId = productId;
         this.quantity = quantity;
         this.lastUpdated = LocalDateTime.now();
     }
 
-    @PrePersist
-    @PreUpdate
     public void touchUpdatedAt() {
         this.lastUpdated = LocalDateTime.now();
     }
 
-    public Long getInventoryId() { return inventoryId; }
-    public void setInventoryId(Long inventoryId) { this.inventoryId = inventoryId; }
+    public String getInventoryId() { return inventoryId; }
+    public void setInventoryId(String inventoryId) { this.inventoryId = inventoryId; }
 
-    public Long getProductId() { return productId; }
-    public void setProductId(Long productId) { this.productId = productId; }
+    public String getProductId() { return productId; }
+    public void setProductId(String productId) { this.productId = productId; }
 
     public Integer getQuantity() { return quantity; }
-    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+        this.lastUpdated = LocalDateTime.now();
+    }
 
     public LocalDateTime getLastUpdated() { return lastUpdated; }
     public void setLastUpdated(LocalDateTime lastUpdated) { this.lastUpdated = lastUpdated; }

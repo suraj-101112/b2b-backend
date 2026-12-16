@@ -1,23 +1,20 @@
 package com.b2b.inventory.model;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "admin")
+@Document(collection = "admins")
 public class Admin {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "admin_id")
-    private Long adminId;
+    private String adminId;
 
-    @Column(name = "username", nullable = false, unique = true, length = 100)
+    @Indexed(unique = true)
     private String username;
 
-    @Column(name = "password", nullable = false, length = 255)
     private String password;
 
-    @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
     public Admin() {}
@@ -28,8 +25,8 @@ public class Admin {
         this.fullName = fullName;
     }
 
-    public Long getAdminId() { return adminId; }
-    public void setAdminId(Long adminId) { this.adminId = adminId; }
+    public String getAdminId() { return adminId; }
+    public void setAdminId(String adminId) { this.adminId = adminId; }
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }

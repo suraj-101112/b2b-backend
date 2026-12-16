@@ -1,39 +1,32 @@
 package com.b2b.inventory.model;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "products")
+@Document(collection = "products")
 public class Product {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "product_id")
-    private Long productId;
+    private String productId;
 
     @NotBlank(message = "Product name is required")
-    @Column(name = "product_name", nullable = false, length = 150)
     private String productName;
 
     @NotBlank(message = "Category is required")
-    @Column(name = "category", nullable = false, length = 100)
     private String category;
 
-    @Column(name = "description", length = 500)
     private String description;
 
     @PositiveOrZero(message = "Price must be zero or positive")
-    @Column(name = "price", nullable = false)
     private Double price = 0.0;
 
-    @Column(name = "supplier_id")
-    private Long supplierId;
+    private String supplierId;
 
     public Product() {}
 
-    public Product(String productName, String category, String description, Double price, Long supplierId) {
+    public Product(String productName, String category, String description, Double price, String supplierId) {
         this.productName = productName;
         this.category = category;
         this.description = description;
@@ -41,8 +34,8 @@ public class Product {
         this.supplierId = supplierId;
     }
 
-    public Long getProductId() { return productId; }
-    public void setProductId(Long productId) { this.productId = productId; }
+    public String getProductId() { return productId; }
+    public void setProductId(String productId) { this.productId = productId; }
 
     public String getProductName() { return productName; }
     public void setProductName(String productName) { this.productName = productName; }
@@ -56,6 +49,6 @@ public class Product {
     public Double getPrice() { return price; }
     public void setPrice(Double price) { this.price = price; }
 
-    public Long getSupplierId() { return supplierId; }
-    public void setSupplierId(Long supplierId) { this.supplierId = supplierId; }
+    public String getSupplierId() { return supplierId; }
+    public void setSupplierId(String supplierId) { this.supplierId = supplierId; }
 }
